@@ -90,7 +90,7 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--mute);font-size:13px}
   </section>
 
   <section class="view" id="vPool">
-   <div class="info">Alle Bilder, die noch für Instagram verplant werden können – aus der <a id="pdLink" target="_blank" rel="noopener">Picdrop-Galerie</a> und von hier hochgeladen. Verplante und schon gepostete Bilder sind ausgeblendet. Neue Bilder in der Picdrop-Galerie werden einmal pro Woche automatisch übernommen. Antippen zum Ansehen, Sperren oder Freigeben.</div>
+   <div class="info">Alle Bilder, die noch für Instagram verplant werden können – aus der <a id="pdLink" target="_blank" rel="noopener">Picdrop-Galerie</a> und von hier hochgeladen. Verfügbar zeigt nur Bilder, die noch eingeplant werden können – verplante und gepostete stehen zum Vergleichen in eigenen Reitern. Neue Bilder in der Picdrop-Galerie werden einmal pro Woche automatisch übernommen. Antippen zum Ansehen, Sperren oder Freigeben.</div>
    <div class="bar" id="chips"></div>
    <div class="grid" id="grid"></div>
   </section>
@@ -157,11 +157,13 @@ function renderPlan(){
  $('plan').innerHTML=html||'<div class="empty">Noch nichts geplant.</div>';
 }
 
+function usedIn(id){const p=POSTS.find(p=>p.post_images.some(x=>x.image_id===id));return p?fmtAt(p.at).split(' · ')[0]+' – '+p.title:''}
 function renderPool(){
- const groups=[['frei','Verfügbar'],['gesperrt','Gesperrt'],['aehnlich','Ähnlich'],['ungeeignet','Ungeeignet']];
+ const groups=[['frei','Verfügbar'],['verplant','Verplant'],['gesperrt','Gesperrt'],['aehnlich','Ähnlich'],['gepostet','Gepostet'],['ungeeignet','Ungeeignet']];
  $('chips').innerHTML=groups.map(([k,n])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${n} (${IMG.filter(i=>i.status===k).length})</button>`).join('');
- const list=IMG.filter(i=>i.status===filter);
- $('grid').innerHTML=list.map(i=>`<div class="tile" data-img="${esc(i.id)}"><img src="${pub(i.thumb_path)}" loading="lazy" alt=""><span class="src">${i.source==='picdrop'?'Picdrop '+i.nr:'Upload'}</span>${i.status!=='frei'?`<span class="tag">${ST[i.status]}</span>`:''}</div>`).join('')||'<div class="empty">Keine Bilder.</div>';
+ let list=IMG.filter(i=>i.status===filter);
+ if(filter==='verplant'){const t=id=>{const p=POSTS.find(p=>p.post_images.some(x=>x.image_id===id));return p?p.at:''};list=list.sort((a,b)=>t(a.id)<t(b.id)?-1:1)}
+ $('grid').innerHTML=list.map(i=>`<div class="tile" data-img="${esc(i.id)}"><img src="${pub(i.thumb_path)}" loading="lazy" alt=""><span class="src">${i.source==='picdrop'?'Picdrop '+i.nr:'Upload'}</span>${i.status==='verplant'?`<span class="tag">${esc(usedIn(i.id).split(' – ')[0])}</span>`:i.status!=='frei'?`<span class="tag">${ST[i.status]}</span>`:''}</div>`).join('')||'<div class="empty">Keine Bilder.</div>';
 }
 
 // Ersatzbild waehlen: freies Bild, gleiche Ausrichtung bevorzugt
@@ -188,7 +190,7 @@ async function swap(postId,pos,newStatus){
 function openLb(id){
  const i=byId(id);if(!i)return;
  $('lbimg').src=pub(i.full_path||i.thumb_path);
- $('lbmeta').textContent=`${name(i)} · ${ST[i.status]}${i.note?' · '+i.note:''}`;
+ $('lbmeta').textContent=`${name(i)} · ${ST[i.status]}${i.status==='verplant'&&usedIn(i.id)?' im Beitrag '+usedIn(i.id):''}${i.note?' · '+i.note:''}`;
  const a=[];
  if(i.status==='frei')a.push(['gesperrt','Sperren (noch nicht zeigen)','bad'],['ungeeignet','Nicht für Instagram','']);
  if(['gesperrt','ungeeignet','aehnlich'].includes(i.status))a.push(['frei','Freigeben','gold']);
