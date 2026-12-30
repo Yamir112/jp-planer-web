@@ -153,7 +153,7 @@ function renderPlan(){
   const pis=[...p.post_images].sort((a,b)=>a.pos-b.pos);
   const past=d<now;
   html+=`<div class="post ${past?'past':''}"><div class="phead"><div><div class="d">${fmtAt(p.at)}</div><div class="t">${esc(p.title)}</div><div class="f">${esc(p.format)}${p.theme_day?' · '+esc(p.theme_day):''}</div></div><span class="pill ${p.state}">${LBL[p.state]}</span></div>
-   <div class="imgs">${pis.map(x=>{const i=byId(x.image_id);if(!i)return '';return `<div class="pi"><img src="${pub(i.thumb_path)}" data-img="${esc(i.id)}" loading="lazy"><div class="nr">${esc(name(i))}</div>${past||p.state==='online'?'':`<div class="acts"><button class="btn sm" data-swap="${p.id}|${x.pos}|frei">Tauschen</button><button class="btn sm bad" data-swap="${p.id}|${x.pos}|gesperrt">Sperren</button></div>`}</div>`}).join('')}</div>
+   <div class="imgs">${pis.map(x=>{const i=byId(x.image_id);if(!i)return '';return `<div class="pi"><img src="${pub(i.thumb_path)}" data-img="${esc(i.id)}" loading="lazy"><div class="nr">${esc(name(i))}</div>${past||p.state==='online'||p.format==='Reel'?'':`<div class="acts"><button class="btn sm" data-swap="${p.id}|${x.pos}|frei">Tauschen</button><button class="btn sm bad" data-swap="${p.id}|${x.pos}|gesperrt">Sperren</button></div>`}</div>`}).join('')}</div>
    <details><summary>Caption anzeigen</summary><div class="cap">${esc(p.caption)}</div></details></div>`;
  }
  $('plan').innerHTML=html||'<div class="empty">Noch nichts geplant.</div>';
