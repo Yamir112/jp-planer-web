@@ -76,7 +76,11 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--mute);font-size:13px}
 <body>
 <div class="wrap" id="app">
  <header><img src="logo.png" alt=""><div><div class="brand">JP <span>PLANER</span></div><div class="sub">Instagram-Content · JP Gansewendt Photography</div></div></header>
- <div id="locked" class="lock" style="display:none"><h2>Kein Zugang</h2><p class="sub">Bitte den vollständigen Link verwenden, den du bekommen hast.</p></div>
+ <form id="locked" class="lock" style="display:none" autocomplete="on"><h2>Anmelden</h2><p class="sub">Bitte das Passwort eingeben.</p>
+  <input type="text" name="username" value="JP Planer" autocomplete="username" hidden>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="Passwort" style="width:100%;padding:13px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:14px 0 10px">
+  <button class="btn gold" style="width:100%;padding:13px" type="submit">Öffnen</button>
+  <p class="sub" id="pwErr" style="color:var(--bad);display:none">Falsches Passwort.</p></form>
  <div id="main" style="display:none">
   <div class="tabs"><button class="on" data-v="vPlan">Plan</button><button data-v="vPool">Bildpool</button><button data-v="vUp">Hochladen</button></div>
 
@@ -236,8 +240,15 @@ const dr=$('drop');['dragenter','dragover'].forEach(ev=>dr.addEventListener(ev,e
 ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('hover')}));
 dr.addEventListener('drop',e=>uploadFiles([...e.dataTransfer.files]));
 
-if(!KEY){$('locked').style.display='block'}
-else{$('main').style.display='block';load().catch(e=>{console.error(e);$('main').style.display='none';$('locked').style.display='block'})}
+// Passwort pruefen: nur mit richtigem Schluessel liefert die Datenbank Daten
+async function start(){
+ try{const m=await api('meta?select=key&key=eq.prefix');if(!m||!m.length)throw new Error('kein Zugang')}
+ catch(e){localStorage.removeItem('jpKey');KEY='';$('locked').style.display='block';$('main').style.display='none';return false}
+ $('locked').style.display='none';$('main').style.display='block';await load();return true;
+}
+$('locked').onsubmit=async e=>{e.preventDefault();KEY=$('pw').value.trim();$('pwErr').style.display='none';
+ if(await start())localStorage.jpKey=KEY;else{$('pwErr').style.display='block';$('locked').style.display='block'}};
+if(!KEY)$('locked').style.display='block';else start();
 </script>
 </body>
 </html>
