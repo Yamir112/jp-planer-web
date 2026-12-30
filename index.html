@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>JP Planer</title>
+<style>
+@font-face{font-family:Cinzel;src:url(cinzel.woff2) format('woff2');font-weight:400 900}
+@font-face{font-family:Inter;src:url(inter.woff2) format('woff2');font-weight:100 900}
+:root{--bg:#0b0b0b;--card:#151515;--card2:#1c1c1c;--line:#2a2a2a;--ink:#ecebe8;--mute:#9a958c;--gold:#c4a463;--gold2:#e0c58a;--ok:#6fbf73;--warn:#e0a84a;--bad:#d9665b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;letter-spacing:.04em;margin:0}
+a{color:var(--gold2)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 100px}
+header{display:flex;align-items:center;gap:14px;padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+header img{width:74px;mix-blend-mode:screen}
+.brand{font-family:Cinzel,serif;font-size:22px;letter-spacing:.08em}.brand span{color:var(--gold)}
+.sub{color:var(--mute);font-size:13px}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:18px;position:sticky;top:8px;z-index:5}
+.tabs button{flex:1;padding:10px 6px;border-radius:9px;font-weight:600;font-size:14px;color:var(--mute)}
+.tabs button.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
+.view{display:none}.view.on{display:block}
+.month{margin:24px 0 10px;font-family:Cinzel,serif;font-size:15px;letter-spacing:.14em;color:var(--mute)}
+.post{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.post.past{opacity:.5}
+.phead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.d{font-size:12px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+.t{font-weight:700;font-size:17px;margin:2px 0}
+.f{font-size:12px;color:var(--mute)}
+.pill{font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.pill.offen{color:var(--warn);border-color:rgba(224,168,74,.4)}.pill.geplant{color:var(--gold2);border-color:rgba(196,164,99,.5)}.pill.online{color:var(--ok);border-color:rgba(111,191,115,.45)}
+.imgs{display:flex;gap:10px;overflow-x:auto;margin:12px 0 8px;padding-bottom:4px}
+.pi{flex:none;width:200px}
+.pi img{width:200px;height:250px;object-fit:cover;border-radius:10px;display:block;background:#000;cursor:zoom-in}
+.pi .acts{display:flex;gap:6px;margin-top:6px}
+.pi .nr{font-size:11px;color:var(--mute);margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 12px;border-radius:10px;font-weight:600;font-size:13px;background:var(--card2);border:1px solid var(--line)}
+.btn.gold{background:var(--gold);color:#111;border-color:var(--gold)}
+.btn.bad{color:#ffb3aa;border-color:rgba(217,102,91,.5)}
+.btn.sm{padding:6px 9px;font-size:12px;flex:1}
+.btn:disabled{opacity:.4}
+details{margin-top:4px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+.cap{white-space:pre-wrap;font-size:14px;line-height:1.55;color:#dcd9d3;margin:8px 0 0}
+/* pool */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{padding:7px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--mute);font-weight:600}
+.chip.on{color:#111;background:var(--gold);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:4/5;cursor:pointer;border:1px solid var(--line)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .tag{position:absolute;left:6px;top:6px;font-size:10px;font-weight:700;background:rgba(0,0,0,.7);padding:2px 6px;border-radius:5px;letter-spacing:.04em}
+.tile .src{position:absolute;right:6px;top:6px;font-size:10px;background:rgba(0,0,0,.7);padding:2px 6px;border-radius:5px;color:var(--gold2)}
+.info{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px;font-size:14px;color:#d6d2ca}
+/* upload */
+.drop{border:2px dashed rgba(196,164,99,.5);border-radius:16px;padding:34px 16px;text-align:center;cursor:pointer;background:var(--card)}
+.drop.hover{background:#1f1b12}
+.up{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.up img{width:44px;height:55px;object-fit:cover;border-radius:6px}
+.up .s{margin-left:auto;color:var(--mute)}.up .s.ok{color:var(--ok)}.up .s.err{color:var(--bad)}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:72vh;border-radius:10px}
+.lb .meta{margin:12px 0;text-align:center;font-size:13px;color:var(--mute)}
+.lb .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lb .x{position:absolute;top:12px;right:16px;font-size:30px;color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;display:none;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.lock{max-width:420px;margin:12vh auto;text-align:center}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+ <header><img src="logo.png" alt=""><div><div class="brand">JP <span>PLANER</span></div><div class="sub">Instagram-Content · JP Gansewendt Photography</div></div></header>
+ <div id="locked" class="lock" style="display:none"><h2>Kein Zugang</h2><p class="sub">Bitte den vollständigen Link verwenden, den du bekommen hast.</p></div>
+ <div id="main" style="display:none">
+  <div class="tabs"><button class="on" data-v="vPlan">Plan</button><button data-v="vPool">Bildpool</button><button data-v="vUp">Hochladen</button></div>
+
+  <section class="view on" id="vPlan">
+   <div class="info">Hier siehst du, was in den nächsten Wochen gepostet wird. Passt ein Bild nicht oder darf es noch nicht gezeigt werden, tippe auf <b>Sperren</b> – es wird sofort durch ein anderes freies Bild ersetzt. <b>Tauschen</b> ersetzt es, ohne es zu sperren.</div>
+   <div id="plan"></div>
+  </section>
+
+  <section class="view" id="vPool">
+   <div class="info">Alle Bilder, die noch für Instagram verplant werden können – aus der <a id="pdLink" target="_blank" rel="noopener">Picdrop-Galerie</a> und von hier hochgeladen. Verplante und schon gepostete Bilder sind ausgeblendet. Neue Bilder in der Picdrop-Galerie werden einmal pro Woche automatisch übernommen. Antippen zum Ansehen, Sperren oder Freigeben.</div>
+   <div class="bar" id="chips"></div>
+   <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="vUp">
+   <div class="info">Fertige Bilder aus Shootings hochladen, die für Social Media geeignet sind. Sie landen im Bildpool und werden bei der nächsten Planung automatisch eingeplant. Alternativ einfach wie gewohnt in die <a id="pdLink2" target="_blank" rel="noopener">Picdrop-Galerie</a> laden.</div>
+   <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple hidden><div class="eyebrow" style="margin-bottom:8px">Bilder auswählen</div><div>Tippen oder Bilder hierher ziehen</div><div class="sub" style="margin-top:6px">JPG oder PNG · werden für Instagram verkleinert (max. 2700 px)</div></label>
+   <div id="ups" style="margin-top:14px"></div>
+  </section>
+ </div>
+</div>
+<div class="lb" id="lb"><button class="x" id="lbx">×</button><img id="lbimg" alt=""><div class="meta" id="lbmeta"></div><div class="acts" id="lbacts"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SB='https://drnxqjnkkvucfacguscw.supabase.co';
+const PK='sb_publishable_cIglsFdBCQOQfuq9RbSpbw_b3-Th5Jh';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+
+// Zugangsschluessel aus dem Link (#k=...) merken
+let KEY=localStorage.jpKey||'';
+const m=location.hash.match(/k=([A-Za-z0-9_-]+)/);
+if(m){KEY=m[1];localStorage.jpKey=KEY;history.replaceState(null,'',location.pathname)}
+const H=()=>({apikey:PK,'x-jp-key':KEY});
+async function api(path,opt={}){
+ const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:{...H(),'Content-Type':'application/json',...(opt.headers||{})}});
+ if(!r.ok)throw new Error(await r.text());
+ const t=await r.text();return t?JSON.parse(t):null;
+}
+const pub=p=>SB+'/storage/v1/object/public/img/'+p;
+
+let IMG=[],POSTS=[],PREFIX='',filter='frei';
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const ST={frei:'Frei',verplant:'Verplant',gepostet:'Gepostet',aehnlich:'Ähnlich',gesperrt:'Gesperrt',ungeeignet:'Ungeeignet'};
+const LBL={offen:'Offen',geplant:'Vorgeplant',online:'Online'};
+const byId=id=>IMG.find(i=>i.id===id);
+const portrait=i=>i&&i.height>=i.width;
+const name=i=>i.source==='picdrop'?'Picdrop Nr. '+i.nr:'Upload '+(i.filename||'');
+// Zeiten immer in deutscher Zeit anzeigen
+function berlin(a){const o={};new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(a)).forEach(x=>o[x.type]=x.value);return o}
+function fmtAt(a){const o=berlin(a);return `${o.weekday.replace('.','')} ${o.day}.${o.month}. · ${o.hour}:${o.minute} Uhr`}
+
+async function load(){
+ const [imgs,posts,meta]=await Promise.all([api('images?select=*&order=source.asc,nr.asc,created_at.asc'),api('posts?select=*,post_images(pos,image_id)&order=at.asc'),api('meta?select=*')]);
+ IMG=imgs;POSTS=posts;const M=Object.fromEntries(meta.map(x=>[x.key,x.value]));PREFIX=M.prefix;
+ $('pdLink').href=$('pdLink2').href=M.picdrop||'#';
+ renderPlan();renderPool();
+}
+
+function renderPlan(){
+ const now=Date.now();let html='',lastM='';
+ const list=POSTS.filter(p=>new Date(p.at)>now-864e5*3);
+ for(const p of list){
+  const d=new Date(p.at),o=berlin(p.at),mk=o.year+'-'+o.month;
+  if(mk!==lastM){html+=`<div class="month">${MON[+o.month-1].toUpperCase()} ${o.year}</div>`;lastM=mk}
+  const pis=[...p.post_images].sort((a,b)=>a.pos-b.pos);
+  const past=d<now;
+  html+=`<div class="post ${past?'past':''}"><div class="phead"><div><div class="d">${fmtAt(p.at)}</div><div class="t">${esc(p.title)}</div><div class="f">${esc(p.format)}${p.theme_day?' · '+esc(p.theme_day):''}</div></div><span class="pill ${p.state}">${LBL[p.state]}</span></div>
+   <div class="imgs">${pis.map(x=>{const i=byId(x.image_id);if(!i)return '';return `<div class="pi"><img src="${pub(i.thumb_path)}" data-img="${esc(i.id)}" loading="lazy"><div class="nr">${esc(name(i))}</div>${past||p.state==='online'?'':`<div class="acts"><button class="btn sm" data-swap="${p.id}|${x.pos}|frei">Tauschen</button><button class="btn sm bad" data-swap="${p.id}|${x.pos}|gesperrt">Sperren</button></div>`}</div>`}).join('')}</div>
+   <details><summary>Caption anzeigen</summary><div class="cap">${esc(p.caption)}</div></details></div>`;
+ }
+ $('plan').innerHTML=html||'<div class="empty">Noch nichts geplant.</div>';
+}
+
+function renderPool(){
+ const groups=[['frei','Verfügbar'],['gesperrt','Gesperrt'],['aehnlich','Ähnlich'],['ungeeignet','Ungeeignet']];
+ $('chips').innerHTML=groups.map(([k,n])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${n} (${IMG.filter(i=>i.status===k).length})</button>`).join('');
+ const list=IMG.filter(i=>i.status===filter);
+ $('grid').innerHTML=list.map(i=>`<div class="tile" data-img="${esc(i.id)}"><img src="${pub(i.thumb_path)}" loading="lazy" alt=""><span class="src">${i.source==='picdrop'?'Picdrop '+i.nr:'Upload'}</span>${i.status!=='frei'?`<span class="tag">${ST[i.status]}</span>`:''}</div>`).join('')||'<div class="empty">Keine Bilder.</div>';
+}
+
+// Ersatzbild waehlen: freies Bild, gleiche Ausrichtung bevorzugt
+function pickSub(old,post){
+ const free=IMG.filter(i=>i.status==='frei'&&i.id!==old.id);
+ const carousel=post.post_images.length>1;
+ let c=free.filter(i=>portrait(i)===portrait(old));
+ if(!c.length&&!carousel)c=free;
+ if(!c.length)return null;
+ return c[Math.floor(Math.random()*c.length)];
+}
+async function setImg(id,status){await api('images?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status})});const i=byId(id);if(i)i.status=status}
+async function swap(postId,pos,newStatus){
+ const p=POSTS.find(x=>x.id===postId);const pi=p.post_images.find(x=>x.pos===pos);const old=byId(pi.image_id);
+ const sub=pickSub(old,p);
+ if(!sub){toast('Kein passendes freies Bild im Pool');return}
+ if(newStatus==='gesperrt'&&!confirm('Bild sperren? Es wird nicht gepostet, bis du es im Bildpool wieder freigibst.'))return;
+ await api(`post_images?post_id=eq.${postId}&pos=eq.${pos}`,{method:'PATCH',body:JSON.stringify({image_id:sub.id})});
+ await Promise.all([setImg(sub.id,'verplant'),setImg(old.id,newStatus),api('posts?id=eq.'+postId,{method:'PATCH',body:JSON.stringify({updated_at:new Date().toISOString()})})]);
+ pi.image_id=sub.id;renderPlan();renderPool();
+ toast(newStatus==='gesperrt'?'Gesperrt und ersetzt':'Bild getauscht');
+}
+
+function openLb(id){
+ const i=byId(id);if(!i)return;
+ $('lbimg').src=pub(i.full_path||i.thumb_path);
+ $('lbmeta').textContent=`${name(i)} · ${ST[i.status]}${i.note?' · '+i.note:''}`;
+ const a=[];
+ if(i.status==='frei')a.push(['gesperrt','Sperren (noch nicht zeigen)','bad'],['ungeeignet','Nicht für Instagram','']);
+ if(['gesperrt','ungeeignet','aehnlich'].includes(i.status))a.push(['frei','Freigeben','gold']);
+ $('lbacts').innerHTML=a.map(([s,t,c])=>`<button class="btn ${c}" data-set="${s}">${t}</button>`).join('');
+ $('lbacts').onclick=async e=>{const b=e.target.closest('[data-set]');if(!b)return;await setImg(i.id,b.dataset.set);renderPool();closeLb();toast(b.dataset.set==='frei'?'Freigegeben':'Gespeichert')};
+ $('lb').classList.add('on');
+}
+function closeLb(){$('lb').classList.remove('on');$('lbimg').src=''}
+
+// Upload: im Browser verkleinern (Vollbild 2700 px, Vorschau 600 px)
+async function scaled(file,max,q){
+ const bmp=await createImageBitmap(file);
+ const s=Math.min(1,max/Math.max(bmp.width,bmp.height));
+ const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));
+ return {blob,w:c.width,h:c.height,url:c.toDataURL('image/jpeg',.5)};
+}
+async function putObj(path,blob){
+ const r=await fetch(`${SB}/storage/v1/object/img/${path}`,{method:'POST',headers:{...H(),'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});
+ if(!r.ok)throw new Error(await r.text());
+}
+async function uploadFiles(files){
+ for(const f of files){
+  if(!f.type.startsWith('image/'))continue;
+  const row=document.createElement('div');row.className='up';row.innerHTML=`<img alt=""><span>${esc(f.name)}</span><span class="s">wird vorbereitet …</span>`;$('ups').prepend(row);
+  const s=row.querySelector('.s');
+  try{
+   const id='up-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+   const full=await scaled(f,2700,.9),th=await scaled(f,600,.85);row.querySelector('img').src=th.url;
+   s.textContent='wird hochgeladen …';
+   await putObj(`${PREFIX}/full/${id}.jpg`,full.blob);await putObj(`${PREFIX}/th/${id}.jpg`,th.blob);
+   const rec={id,source:'upload',filename:f.name,full_path:`${PREFIX}/full/${id}.jpg`,thumb_path:`${PREFIX}/th/${id}.jpg`,width:full.w,height:full.h,status:'frei'};
+   await api('images',{method:'POST',body:JSON.stringify(rec)});IMG.push(rec);
+   s.textContent='✓ im Bildpool';s.className='s ok';renderPool();
+  }catch(e){console.error(e);s.textContent='Fehler – bitte nochmal';s.className='s err'}
+ }
+}
+
+// Ereignisse
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v))});
+$('plan').onclick=e=>{const s=e.target.closest('[data-swap]');if(s){const [p,pos,st]=s.dataset.swap.split('|');s.disabled=true;swap(p,+pos,st).catch(err=>{console.error(err);toast('Fehler beim Speichern')}).finally(()=>s.disabled=false);return}
+ const i=e.target.closest('[data-img]');if(i)openLb(i.dataset.img)};
+$('grid').onclick=e=>{const t=e.target.closest('[data-img]');if(t)openLb(t.dataset.img)};
+$('chips').onclick=e=>{const c=e.target.closest('[data-f]');if(c){filter=c.dataset.f;renderPool()}};
+$('lbx').onclick=closeLb;$('lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+$('file').onchange=e=>{uploadFiles([...e.target.files]);e.target.value=''};
+const dr=$('drop');['dragenter','dragover'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add('hover')}));
+['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('hover')}));
+dr.addEventListener('drop',e=>uploadFiles([...e.dataTransfer.files]));
+
+if(!KEY){$('locked').style.display='block'}
+else{$('main').style.display='block';load().catch(e=>{console.error(e);$('main').style.display='none';$('locked').style.display='block'})}
+</script>
+</body>
+</html>
