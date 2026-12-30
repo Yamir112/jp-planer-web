@@ -128,7 +128,7 @@ const pub=p=>SB+'/storage/v1/object/public/img/'+p;
 
 let IMG=[],POSTS=[],PREFIX='',filter='frei';
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const ST={frei:'Frei',verplant:'Verplant',gepostet:'Gepostet',aehnlich:'Ähnlich',gesperrt:'Gesperrt',ungeeignet:'Ungeeignet'};
+const ST={frei:'Frei',verplant:'Verplant',gepostet:'Gepostet',aehnlich:'Ähnlich',gesperrt:'Gesperrt',ungeeignet:'Sonstige'};
 const LBL={offen:'Offen',geplant:'Vorgeplant',online:'Online'};
 const byId=id=>IMG.find(i=>i.id===id);
 const portrait=i=>i&&i.height>=i.width;
@@ -161,7 +161,7 @@ function renderPlan(){
 
 function usedIn(id){const p=POSTS.find(p=>p.post_images.some(x=>x.image_id===id));return p?fmtAt(p.at).split(' · ')[0]+' – '+p.title:''}
 function renderPool(){
- const groups=[['frei','Verfügbar'],['verplant','Verplant'],['gesperrt','Gesperrt'],['aehnlich','Ähnlich'],['gepostet','Gepostet'],['ungeeignet','Ungeeignet']];
+ const groups=[['frei','Verfügbar'],['verplant','Verplant'],['gepostet','Gepostet'],['gesperrt','Gesperrt'],['aehnlich','Ähnlich'],['ungeeignet','Sonstige']];
  $('chips').innerHTML=groups.map(([k,n])=>`<button class="chip ${filter===k?'on':''}" data-f="${k}">${n} (${IMG.filter(i=>i.status===k).length})</button>`).join('');
  let list=IMG.filter(i=>i.status===filter);
  if(filter==='verplant'){const t=id=>{const p=POSTS.find(p=>p.post_images.some(x=>x.image_id===id));return p?p.at:''};list=list.sort((a,b)=>t(a.id)<t(b.id)?-1:1)}
