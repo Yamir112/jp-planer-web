@@ -112,8 +112,8 @@ textarea.in{min-height:70px;resize:vertical}
    <div class="info">Hier kannst du selbst einen Beitrag für einen bestimmten Tag anlegen, z. B. eine Bildreihe. Die Caption kannst du leer lassen – dann schreibt Fabian den Text. Unter <b>Markieren</b> trägst du ein, wer im Beitrag markiert oder erwähnt werden soll.</div>
    <form id="nf">
     <label class="fld"><span>Datum</span><select class="in" id="nMode"><option value="auto">Automatisch einplanen</option><option value="fix">Fester Termin</option></select></label>
-    <div id="nAuto"><label class="fld"><span>Ab Datum posten</span><input class="in" type="date" id="nFrom"></label>
-     <p class="sub" style="margin:-6px 0 14px">Der Beitrag kommt auf den ersten normalen Termin ab diesem Datum (So 19:00 / Di 18:30). Partner-Beiträge und Thementage bleiben, wie sie sind.</p></div>
+    <div id="nAuto"><label class="fld"><span>Ab Datum posten (optional)</span><input class="in" type="date" id="nFrom"></label>
+     <p class="sub" style="margin:-6px 0 14px">Der Beitrag kommt auf den ersten normalen Termin ab diesem Datum (So 19:00 / Di 18:30). Leer lassen = so bald wie möglich (ab übermorgen). Partner-Beiträge und Thementage bleiben, wie sie sind.</p></div>
     <div class="row2" id="nFix" style="display:none"><label class="fld"><span>Tag</span><input class="in" type="date" id="nDate"></label><label class="fld"><span>Uhrzeit</span><input class="in" type="time" id="nTime" value="18:30"></label></div>
     <label class="fld"><span>Titel</span><input class="in" id="nTitle" placeholder="z. B. Bergwacht" required></label>
     <label class="fld"><span>Bilder (in der Reihenfolge wie im Beitrag, max. 20)</span>
@@ -314,7 +314,7 @@ $('nFile').onchange=e=>{for(const f of e.target.files)if(f.type.startsWith('imag
 $('nSel').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){NEW.splice(+b.dataset.rm,1);renderSel()}};
 function ymdBerlin(t){const o=berlin(t);return `${o.year}-${o.month}-${o.day}`}
 function modeUi(){const a=$('nMode').value==='auto';$('nAuto').style.display=a?'':'none';$('nFix').style.display=a?'none':''}
-$('nMode').onchange=modeUi;$('nFrom').value=ymdBerlin(Date.now()+864e5*2);
+$('nMode').onchange=modeUi;
 // Automatisch: ersten normalen Plan-Beitrag ab Datum ersetzen, sonst naechsten freien So/Di nehmen
 function autoSlot(from){
  const start=Math.max(berlinToDate(from,'00:00').getTime(),Date.now()+864e5);
@@ -341,7 +341,7 @@ $('nf').onsubmit=async e=>{
  e.preventDefault();
  if(!NEW.length){toast('Bitte mindestens ein Bild auswählen');return}
  let at,slot=null;
- if($('nMode').value==='auto'){if(!$('nFrom').value){toast('Bitte „Ab Datum“ wählen');return}slot=autoSlot($('nFrom').value);if(!slot){toast('Kein freier Termin gefunden');return}at=slot.at}
+ if($('nMode').value==='auto'){slot=autoSlot($('nFrom').value||ymdBerlin(Date.now()+864e5*2));if(!slot){toast('Kein freier Termin gefunden');return}at=slot.at}
  else at=berlinToDate($('nDate').value,$('nTime').value);
  if(isNaN(at)){toast('Datum/Uhrzeit prüfen');return}
  if(slot&&slot.replace&&!confirm(`Der Beitrag kommt auf ${fmtAt(slot.at)} und ersetzt dort „${slot.replace.title}“. Dessen Bilder gehen zurück in den Bildpool. Weiter?`))return;
@@ -362,7 +362,7 @@ $('nf').onsubmit=async e=>{
   const [np]=await api('posts',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(post)});
   await api('post_images',{method:'POST',body:JSON.stringify(ids.map((image_id,pos)=>({post_id:np.id,image_id,pos})))});
   if(slot&&slot.replace)await dropPost(slot.replace);
-  NEW=[];renderSel();$('nf').reset();$('nTime').value='18:30';$('nFrom').value=ymdBerlin(Date.now()+864e5*2);modeUi();st.textContent='';
+  NEW=[];renderSel();$('nf').reset();$('nTime').value='18:30';modeUi();st.textContent='';
   await load();document.querySelector('.tabs [data-v="vPlan"]').click();toast('Beitrag angelegt für '+fmtAt(at));
  }catch(err){console.error(err);st.textContent='Fehler – bitte nochmal versuchen.';}
  go.disabled=false;
