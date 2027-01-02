@@ -73,6 +73,17 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--mute);font-size:13px}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
 .sec{grid-column:1/-1;margin:14px 0 2px;font-family:Cinzel,serif;letter-spacing:.12em;color:var(--gold);font-size:14px}.sec span{color:var(--mute);font-family:Inter;letter-spacing:0;font-size:12px}
 .tile.land{aspect-ratio:3/2}
+.fld{display:block;margin:0 0 14px}.fld>span{display:block;font-size:12px;color:var(--mute);margin-bottom:5px;font-weight:600}
+.in{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit}
+textarea.in{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ment{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#12100b;border:1px solid rgba(196,164,99,.35)}
+.ment .eyebrow{margin-bottom:6px}.ment .v{white-space:pre-wrap;font-size:14px}.ment .e{display:flex;gap:6px;margin-top:8px}
+.note{margin:10px 0 0;font-size:13px;color:#e8d3a6}
+.miss{color:var(--warn);font-size:13px;margin-top:6px}
+.sel{display:flex;gap:8px;overflow-x:auto;margin:8px 0}.sel div{position:relative;flex:none}.sel img{width:90px;height:112px;object-fit:cover;border-radius:8px;display:block}
+.sel b{position:absolute;left:4px;top:4px;background:rgba(0,0,0,.75);font-size:11px;padding:1px 6px;border-radius:5px}
+.sel button{position:absolute;right:3px;top:3px;background:rgba(0,0,0,.75);width:22px;height:22px;border-radius:50%;font-size:14px;line-height:1}
 </style>
 </head>
 <body>
@@ -84,7 +95,7 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--mute);font-size:13px}
   <button class="btn gold" style="width:100%;padding:13px" type="submit">Öffnen</button>
   <p class="sub" id="pwErr" style="color:var(--bad);display:none">Falsches Passwort.</p></form>
  <div id="main" style="display:none">
-  <div class="tabs"><button class="on" data-v="vPlan">Plan</button><button data-v="vPool">Bildpool</button><button data-v="vUp">Hochladen</button></div>
+  <div class="tabs"><button class="on" data-v="vPlan">Plan</button><button data-v="vPool">Bildpool</button><button data-v="vNew">Neuer Beitrag</button><button data-v="vUp">Hochladen</button></div>
 
   <section class="view on" id="vPlan">
    <div class="info">Hier siehst du, was in den nächsten Wochen gepostet wird. Passt ein Bild nicht oder darf es noch nicht gezeigt werden, tippe auf <b>Sperren</b> – es wird sofort durch ein anderes freies Bild ersetzt. <b>Tauschen</b> ersetzt es, ohne es zu sperren.</div>
@@ -95,6 +106,22 @@ details{margin-top:4px}summary{cursor:pointer;color:var(--mute);font-size:13px}
    <div class="info">Alle Bilder, die noch für Instagram verplant werden können – aus der <a id="pdLink" target="_blank" rel="noopener">Picdrop-Galerie</a> und von hier hochgeladen. Verfügbar zeigt nur Bilder, die noch eingeplant werden können – verplante und gepostete stehen zum Vergleichen in eigenen Reitern. Neue Bilder in der Picdrop-Galerie werden einmal pro Woche automatisch übernommen. Antippen zum Ansehen, Sperren oder Freigeben.</div>
    <div class="bar" id="chips"></div>
    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="vNew">
+   <div class="info">Hier kannst du selbst einen Beitrag für einen bestimmten Tag anlegen, z. B. eine Bildreihe. Die Caption kannst du leer lassen – dann schreibt Fabian den Text. Unter <b>Markieren</b> trägst du ein, wer im Beitrag markiert oder erwähnt werden soll.</div>
+   <form id="nf">
+    <div class="row2"><label class="fld"><span>Datum</span><input class="in" type="date" id="nDate" required></label><label class="fld"><span>Uhrzeit</span><input class="in" type="time" id="nTime" value="18:30" required></label></div>
+    <label class="fld"><span>Titel</span><input class="in" id="nTitle" placeholder="z. B. Bergwacht" required></label>
+    <label class="fld"><span>Bilder (in der Reihenfolge wie im Beitrag, max. 20)</span>
+     <label class="drop" style="padding:18px"><input type="file" id="nFile" accept="image/*" multiple hidden><div>Bilder auswählen</div></label></label>
+    <div class="sel" id="nSel"></div>
+    <label class="fld"><span>Markieren / Erwähnen</span><textarea class="in" id="nMent" placeholder="@bergwacht_... @..."></textarea></label>
+    <label class="fld"><span>Caption (optional)</span><textarea class="in" id="nCap" style="min-height:110px" placeholder="Leer lassen, wenn Fabian den Text schreiben soll"></textarea></label>
+    <label class="fld"><span>Hinweis an Fabian (optional)</span><input class="in" id="nNote" placeholder="z. B. Bildreihe aus September 2024"></label>
+    <button class="btn gold" style="width:100%;padding:13px" id="nGo" type="submit">Beitrag anlegen</button>
+    <p class="sub" id="nStat" style="text-align:center"></p>
+   </form>
   </section>
 
   <section class="view" id="vUp">
@@ -153,8 +180,11 @@ function renderPlan(){
   const pis=[...p.post_images].sort((a,b)=>a.pos-b.pos);
   const past=d<now;
   html+=`<div class="post ${past?'past':''}"><div class="phead"><div><div class="d">${fmtAt(p.at)}</div><div class="t">${esc(p.title)}</div><div class="f">${esc(p.format)}${p.theme_day?' · '+esc(p.theme_day):''}</div></div><span class="pill ${p.state}">${LBL[p.state]}</span></div>
-   <div class="imgs">${pis.map(x=>{const i=byId(x.image_id);if(!i)return '';return `<div class="pi"><img src="${pub(i.thumb_path)}" data-img="${esc(i.id)}" loading="lazy"><div class="nr">${esc(name(i))}</div>${past||p.state==='online'||p.format==='Reel'||/^Platzhalter/.test(i.filename||'')?'':`<div class="acts"><button class="btn sm" data-swap="${p.id}|${x.pos}|frei">Tauschen</button><button class="btn sm bad" data-swap="${p.id}|${x.pos}|gesperrt">Sperren</button></div>`}</div>`}).join('')}</div>
-   <details><summary>Caption anzeigen</summary><div class="cap">${esc(p.caption)}</div></details></div>`;
+   <div class="imgs">${pis.map(x=>{const i=byId(x.image_id);if(!i)return '';return `<div class="pi"><img src="${pub(i.thumb_path)}" data-img="${esc(i.id)}" loading="lazy"><div class="nr">${esc(name(i))}</div>${past||p.state==='online'||p.format==='Reel'||p.origin==='jp'||/^Platzhalter/.test(i.filename||'')?'':`<div class="acts"><button class="btn sm" data-swap="${p.id}|${x.pos}|frei">Tauschen</button><button class="btn sm bad" data-swap="${p.id}|${x.pos}|gesperrt">Sperren</button></div>`}</div>`}).join('')}</div>
+   ${p.note?`<div class="note">Hinweis: ${esc(p.note)}</div>`:''}
+   <div class="ment"><div class="eyebrow">Markieren / Erwähnen</div>${p.mentions?`<div class="v">${esc(p.mentions)}</div>`:'<div class="sub">Noch niemand eingetragen.</div>'}
+    ${past?'':`<div class="e"><button class="btn sm" data-ment="${p.id}">${p.mentions?'Bearbeiten':'Eintragen'}</button>${p.origin==='jp'?`<button class="btn sm bad" data-del="${p.id}">Beitrag löschen</button>`:''}</div>`}</div>
+   ${p.caption?`<details><summary>Caption anzeigen</summary><div class="cap">${esc(p.caption)}</div></details>`:'<div class="miss">Caption fehlt noch – Fabian schreibt den Text.</div>'}</div>`;
  }
  $('plan').innerHTML=html||'<div class="empty">Noch nichts geplant.</div>';
 }
@@ -236,7 +266,9 @@ async function uploadFiles(files){
 
 // Ereignisse
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v))});
-$('plan').onclick=e=>{const s=e.target.closest('[data-swap]');if(s){const [p,pos,st]=s.dataset.swap.split('|');s.disabled=true;swap(p,+pos,st).catch(err=>{console.error(err);toast('Fehler beim Speichern')}).finally(()=>s.disabled=false);return}
+$('plan').onclick=e=>{const mb=e.target.closest('[data-ment]');if(mb){editMent(mb.dataset.ment);return}
+ const db=e.target.closest('[data-del]');if(db){delPost(db.dataset.del);return}
+ const s=e.target.closest('[data-swap]');if(s){const [p,pos,st]=s.dataset.swap.split('|');s.disabled=true;swap(p,+pos,st).catch(err=>{console.error(err);toast('Fehler beim Speichern')}).finally(()=>s.disabled=false);return}
  const i=e.target.closest('[data-img]');if(i)openLb(i.dataset.img)};
 $('grid').onclick=e=>{const t=e.target.closest('[data-img]');if(t)openLb(t.dataset.img)};
 $('chips').onclick=e=>{const c=e.target.closest('[data-f]');if(c){filter=c.dataset.f;renderPool()}};
@@ -245,6 +277,64 @@ $('file').onchange=e=>{uploadFiles([...e.target.files]);e.target.value=''};
 const dr=$('drop');['dragenter','dragover'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add('hover')}));
 ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('hover')}));
 dr.addEventListener('drop',e=>uploadFiles([...e.dataTransfer.files]));
+
+// Markierungen bearbeiten
+function editMent(id){
+ const p=POSTS.find(x=>x.id===id);const card=document.querySelector(`[data-ment="${id}"]`).closest('.ment');
+ card.innerHTML=`<div class="eyebrow">Markieren / Erwähnen</div><textarea class="in" placeholder="@account1 @account2">${esc(p.mentions)}</textarea><div class="e"><button class="btn sm gold">Speichern</button><button class="btn sm">Abbrechen</button></div>`;
+ const [ok,no]=card.querySelectorAll('button');const ta=card.querySelector('textarea');ta.focus();
+ no.onclick=renderPlan;
+ ok.onclick=async()=>{ok.disabled=true;try{const v=ta.value.trim();await api('posts?id=eq.'+id,{method:'PATCH',body:JSON.stringify({mentions:v,updated_at:new Date().toISOString()})});p.mentions=v;renderPlan();toast('Gespeichert')}catch(e){console.error(e);toast('Fehler beim Speichern');ok.disabled=false}};
+}
+async function delPost(id){
+ const p=POSTS.find(x=>x.id===id);
+ if(!confirm(`Beitrag „${p.title}“ löschen? Die Bilder bleiben gesperrt im Bildpool und werden nicht automatisch eingeplant.`))return;
+ try{
+  for(const x of p.post_images){const i=byId(x.image_id);if(i&&/^Platzhalter/.test(i.filename||''))await setImg(i.id,'ungeeignet');else await setImg(x.image_id,'gesperrt')}
+  await api('post_images?post_id=eq.'+id,{method:'DELETE'});await api('posts?id=eq.'+id,{method:'DELETE'});
+  POSTS=POSTS.filter(x=>x.id!==id);renderPlan();renderPool();toast('Beitrag gelöscht');
+ }catch(e){console.error(e);toast('Fehler beim Löschen')}
+}
+
+// Neuer Beitrag
+// Eingabe immer als deutsche Zeit verstehen, egal in welcher Zeitzone das Geraet steht
+function berlinToDate(d,t){
+ if(!d||!t)return new Date(NaN);
+ const [y,mo,da]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);
+ let g=Date.UTC(y,mo-1,da,h,mi);
+ for(let k=0;k<2;k++){const o=berlin(g);const shown=Date.UTC(+o.year,+o.month-1,+o.day,+o.hour,+o.minute);g+=Date.UTC(y,mo-1,da,h,mi)-shown}
+ return new Date(g);
+}
+let NEW=[];
+function renderSel(){$('nSel').innerHTML=NEW.map((f,k)=>`<div><img src="${f.u}" alt=""><b>${k+1}</b><button type="button" data-rm="${k}">×</button></div>`).join('')}
+$('nFile').onchange=e=>{for(const f of e.target.files)if(f.type.startsWith('image/')&&NEW.length<20)NEW.push({f,u:URL.createObjectURL(f)});e.target.value='';renderSel()};
+$('nSel').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){NEW.splice(+b.dataset.rm,1);renderSel()}};
+$('nf').onsubmit=async e=>{
+ e.preventDefault();
+ if(!NEW.length){toast('Bitte mindestens ein Bild auswählen');return}
+ const at=berlinToDate($('nDate').value,$('nTime').value);
+ if(isNaN(at)){toast('Datum/Uhrzeit prüfen');return}
+ const go=$('nGo');go.disabled=true;const st=$('nStat');
+ try{
+  const ids=[];
+  for(let k=0;k<NEW.length;k++){
+   st.textContent=`Bild ${k+1} von ${NEW.length} wird hochgeladen …`;
+   const f=NEW[k].f,id='up-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
+   const full=await scaled(f,2700,.9),th=await scaled(f,600,.85);
+   await putObj(`${PREFIX}/full/${id}.jpg`,full.blob);await putObj(`${PREFIX}/th/${id}.jpg`,th.blob);
+   const rec={id,source:'upload',filename:f.name,full_path:`${PREFIX}/full/${id}.jpg`,thumb_path:`${PREFIX}/th/${id}.jpg`,width:full.w,height:full.h,status:'verplant',note:'Von JP für einen eigenen Beitrag hochgeladen'};
+   await api('images',{method:'POST',body:JSON.stringify(rec)});IMG.push(rec);ids.push(id);
+  }
+  st.textContent='Beitrag wird angelegt …';
+  const post={at:at.toISOString(),title:$('nTitle').value.trim(),format:ids.length>1?`Karussell (${ids.length})`:'Einzelbild',caption:$('nCap').value.trim(),
+   mentions:$('nMent').value.trim(),note:$('nNote').value.trim(),story:'beitrag',state:'offen',origin:'jp'};
+  const [np]=await api('posts',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(post)});
+  await api('post_images',{method:'POST',body:JSON.stringify(ids.map((image_id,pos)=>({post_id:np.id,image_id,pos})))});
+  NEW=[];renderSel();$('nf').reset();$('nTime').value='18:30';st.textContent='';
+  await load();document.querySelector('.tabs [data-v="vPlan"]').click();toast('Beitrag angelegt');
+ }catch(err){console.error(err);st.textContent='Fehler – bitte nochmal versuchen.';}
+ go.disabled=false;
+};
 
 // Passwort pruefen: nur mit richtigem Schluessel liefert die Datenbank Daten
 async function start(){
